@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Bookstore Portal - Login & Portal</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: gradientShift 6s ease infinite;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+      50% { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .container {
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+    }
+    .form-container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      animation: slideUp 0.6s ease-out;
+    }
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .form-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .form-header h2 {
+      color: #333;
+      font-size: 28px;
+      margin-bottom: 8px;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+      60% { transform: translateY(-5px); }
+    }
+    .user-type-selector {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+    .type-btn {
+      flex: 1;
+      padding: 15px;
+      border: 2px solid #e0e0e0;
+      background: white;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      user-select: none;
+    }
+    .type-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+    .type-btn.active {
+      border-color: #667eea;
+      background: #667eea;
+      color: white;
+    }
+    .input-group {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .input-group i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #666;
+      transition: color 0.3s ease;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 15px 45px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+    .input-group input:focus {
+      outline: none;
+      border-color: #667eea;
+      transform: scale(1.02);
+    }
+    .input-group input:focus + i {
+      color: #667eea;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+    .login-btn:active {
+      transform: translateY(0);
+    }
+    /* Error message */
+    .error-message {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #ff4757;
+      color: white;
+      padding: 15px 20px;
+      border-radius: 8px;
+      z-index: 1000;
+      animation: slideInRight 0.3s ease;
+    }
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.5);
+      backdrop-filter: blur(5px);
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background-color: white;
+      padding: 30px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      animation: slideInUp 0.4s ease forwards;
+      position: relative;
+    }
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .modal-close {
+      float: right;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: bold;
+      color: #666;
+      transition: color 0.3s ease;
+    }
+    .modal-close:hover {
+      color: #667eea;
+    }
+    /* Portals */
+    .portal {
+      display: none;
+      width: 100%;
+      max-width: 700px;
+      padding: 35px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      animation: slideUp 0.6s ease-out;
+      flex-direction: column;
+      gap: 25px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .portal h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    /* Back button */
+    .back-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      z-index: 10;
+    }
+    .back-btn:hover {
+      background: #4a5bc4;
+    }
+    /* Seller portal components */
+    .seller-actions {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 40px;
+    }
+    .seller-actions button {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 12px;
+      background: #667eea;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background 0.3s ease;
+    }
+    .seller-actions button:hover {
+      background: #4a5bc4;
+    }
+    /* Book add form */
+    .book-form {
+      max-width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+      align-items: center;
+    }
+    .book-form input {
+      padding: 10px;
+      font-size: 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      transition: border-color 0.3s ease;
+      flex: 1 1 150px;
+    }
+    .book-form input:focus {
+      border-color: #667eea;
+      outline: none;
+    }
+    .book-form button {
+      padding: 12px 25px;
+      background: #764ba2;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      flex: 1 1 150px;
+    }
+    .book-form button:hover {
+      background: #5c3780;
+    }
+    /* Books list */
+    .book-list, .order-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+    .book-card, .order-card {
+      width: 180px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: center;
+      text-align: center;
+      font-size: 15px;
+      position: relative;
+    }
+    .book-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #f5f5f5;
+    }
+    .book-card h4 {
+      font-size: 18px;
+      color: #333;
+      font-weight: 700;
+      min-height: 48px;
+    }
+    .book-card p {
+      margin: 0;
+      color: #555;
+    }
+    .buy-btn {
+      margin-top: auto;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 12px;
+      background: #667eea;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      width: 100%;
+    }
+    .buy-btn:hover {
+      background: #4a5bc4;
+    }
+    /* Student details in order card */
+    .order-card p {
+      font-size: 14px;
+      color: #555;
+      margin: 3px 0;
+      word-break: break-word;
+      text-align: left;
+      width: 100%;
+    }
+    /* Remove button for seller book cards */
+    .remove-book-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #ff4757;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      font-weight: 700;
+      font-size: 20px;
+      line-height: 20px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .remove-book-btn:hover {
+      background: #d63a45;
+    }
+    /* Scroll styling for portals */
+    .portal::-webkit-scrollbar {
+      width: 8px;
+    }
+    .portal::-webkit-scrollbar-thumb {
+      background: rgba(102, 126, 234, 0.7);
+      border-radius: 4px;
+    }
+    /* Search input */
+    #studentSearch {
+      width: 100%;
+      max-width: 700px;
+      margin: 0 auto 20px auto;
+      display: block;
+      padding: 10px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      font-size: 16px;
+      transition: border-color 0.3s ease;
+    }
+    #studentSearch:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    /* Multi-select checkbox */
+    .book-card .select-book-checkbox {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      transform: scale(1.2);
+    }
+    /* Payment modal */
+    #paymentModal {
+      display: none;
+      position: fixed;
+      z-index: 3000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.5);
+      backdrop-filter: blur(5px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #paymentModal .modal-content {
+      max-width: 450px;
+      width: 100%;
+      background: white;
+      border-radius: 15px;
+      padding: 25px 30px 40px;
+      position: relative;
+      animation: slideInUp 0.4s ease forwards;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    #paymentModal .modal-close {
+      font-size: 26px;
+      font-weight: 700;
+      color: #666;
+      cursor: pointer;
+      position: absolute;
+      top: 12px;
+      right: 15px;
+      transition: color 0.3s ease;
+    }
+    #paymentModal .modal-close:hover {
+      color: #667eea;
+    }
+    #paymentModal label {
+      font-weight: 600;
+    }
+    #paymentOptions {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    #paymentOptions label {
+      cursor: pointer;
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: 2px solid #e0e0e0;
+      transition: border-color 0.3s ease, background 0.3s ease;
+      user-select: none;
+      flex: 1 1 120px;
+      text-align: center;
+    }
+    #paymentOptions input[type="radio"]:checked + label {
+      border-color: #667eea;
+      background: #667eea;
+      color: white;
+    }
+    #upiDetails {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+    #upiDetails img {
+      max-width: 180px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(102,126,234,0.35);
+    }
+    #upiDetails .account-info {
+      font-size: 16px;
+      font-weight: 600;
+      word-break: break-word;
+      text-align: center;
+      color: #333;
+    }
+    #uploadPayment {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    #uploadPayment input[type="file"] {
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 8px;
+      cursor: pointer;
+    }
+    #confirmOrderBtn {
+      padding: 12px 25px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      font-size: 16px;
+    }
+    #confirmOrderBtn:disabled {
+      background: #b0b7ff;
+      cursor: not-allowed;
+    }
+    #confirmOrderBtn:hover:not(:disabled) {
+      background: #4a5bc4;
+    }
+    /* Seller Account Details Editable Form */
+    #accountDetailsFormContainer {
+      background: #f5f7ff;
+      border: 2px solid #667eea;
+      border-radius: 15px;
+      padding: 15px 20px;
+      max-width: 700px;
+      margin: 0 auto 20px auto;
+      font-size: 16px;
+      color: #333;
+      user-select: text;
+    }
+    #accountDetailsFormContainer h3 {
+      margin-bottom: 15px;
+      text-align: center;
+      font-weight: 700;
+      color: #444;
+    }
+    #accountDetailsFormContainer input[type="text"],
+    #accountDetailsFormContainer input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    #qrImagePreview img {
+      max-width: 180px;
+      max-height: 180px;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(102,126,234,0.35);
+    }
+  </style>
+</head>
+<body>
+<!-- Login Container -->
+<div class="container" id="loginContainer">
+  <div class="form-container" >
+    <div class="form-header">
+      <h2>📚 Student Bookstore</h2>
+      <p>Choose your login type</p>
+    </div>
+    <div class="user-type-selector">
+      <button class="type-btn active" id="studentTypeBtn">
+        <i class="fas fa-user-graduate"></i>
+        Student
+      </button>
+      <button class="type-btn" id="sellerTypeBtn">
+        <i class="fas fa-store"></i>
+        Book Seller
+      </button>
+    </div>
+    <form id="loginForm">
+      <div class="input-group">
+        <i class="fas fa-user"></i>
+        <input type="text" id="fullName" placeholder="Full Name" required />
+      </div>
+      <div class="input-group">
+        <i class="fas fa-envelope"></i>
+        <input type="email" id="email" placeholder="Gmail ID" required />
+      </div>
+      <div class="input-group" id="phoneGroup">
+        <i class="fas fa-phone"></i>
+        <input type="tel" id="phone" placeholder="Phone Number" required />
+      </div>
+      <button type="submit" class="login-btn">
+        <i class="fas fa-sign-in-alt"></i> Login
+      </button>
+    </form>
+  </div>
+</div>
+<!-- Seller Login Modal -->
+<div id="sellerLoginModal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close" id="sellerModalClose">&times;</span>
+    <h2>Seller Login</h2>
+    <form id="sellerLoginForm">
+      <div class="input-group">
+        <i class="fas fa-envelope"></i>
+        <input type="email" id="sellerEmail" placeholder="Enter Seller Gmail ID" required />
+      </div>
+      <div class="input-group">
+        <i class="fas fa-lock"></i>
+        <input type="password" id="sellerPassword" placeholder="Enter Password" required />
+      </div>
+      <button type="submit" class="login-btn">
+        <i class="fas fa-sign-in-alt"></i> Login
+      </button>
+    </form>
+  </div>
+</div>
+<!-- Seller Portal -->
+<div class="portal" id="sellerPortal">
+  <button class="back-btn" id="sellerBackBtn" style="display:none;">Back</button>
+  <h2>Seller Portal</h2>
+
+  <!-- Editable Seller Account Details Form -->
+  <div id="accountDetailsFormContainer">
+    <h3>Edit Account Details</h3>
+    <form id="accountDetailsForm">
+      <input type="text" id="accName" placeholder="Account Name" required />
+      <input type="text" id="bankName" placeholder="Bank Name" required />
+      <input type="text" id="upiId" placeholder="UPI ID" required />
+      <label for="qrCodeUpload" style="margin-top:10px; font-weight: 600; display: block;">Upload QR Code Image</label>
+      <input type="file" id="qrCodeUpload" accept="image/*" />
+      <div id="qrImagePreview"></div>
+      <button type="submit" style="margin-top: 15px;">Save Changes</button>
+    </form>
+    <div id="saveStatus"></div>
+  </div>
+
+  <div class="seller-actions" id="sellerActions">
+    <button id="showAddBookFormBtn">Add More Books to Sell</button>
+    <button id="showOrdersBtn">View Orders</button>
+    <button id="sellerLogoutBtn" style="background:#ff4757;">Logout</button>
+  </div>
+  <!-- Add Book Form (hidden initially) -->
+  <form id="addBookForm" class="book-form" style="display:none;">
+    <input type="text" id="bookTitle" placeholder="Book Title" required />
+    <input type="number" id="bookPrice" placeholder="Price (₹)" min="1" required />
+    <input type="url" id="bookPicUrl" placeholder="Book Picture URL" required />
+    <button type="submit">Add Book</button>
+  </form>
+  <!-- Books List for Seller to Sell -->
+  <div id="sellerBookList" class="book-list"></div>
+  <!-- Orders List -->
+  <div id="sellerOrdersList" style="display:none;">
+    <h3>Orders Received</h3>
+    <div class="order-list" id="ordersContainer"></div>
+  </div>
+</div>
+<!-- Student Portal -->
+<div class="portal" id="studentPortal">
+  <button class="back-btn" id="studentBackBtn" style="display:none;">Back</button>
+  <h2>Student Portal</h2>
+  <input type="text" id="studentSearch" placeholder="Search books by name..." title="Search Books" />
+  <button id="studentLogoutBtn" style="background:#ff4757; margin-bottom: 25px; width: 100%; padding: 12px; border:none; border-radius: 12px; font-weight: 700; cursor: pointer;">Logout</button>
+  <div id="studentBookList" class="book-list"></div>
+  <button id="placeOrderMultiBtn" style="margin-top: 20px; width: 100%; padding: 15px; font-weight: 700; font-size: 16px; border:none; border-radius: 12px; background: #667eea; color: white; cursor: pointer;" disabled>
+    <i class="fas fa-shopping-cart"></i> Place Order for Selected Books
+  </button>
+</div>
+<!-- Payment Modal for Student -->
+<div id="paymentModal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close" id="paymentModalClose">&times;</span>
+    <h3>Select Payment Method</h3>
+    <form id="paymentForm">
+      <div id="paymentOptions">
+        <input type="radio" id="cashOnDelivery" name="paymentMethod" value="cod" checked />
+        <label for="cashOnDelivery">Cash on Delivery</label>
+        <input type="radio" id="upiOption" name="paymentMethod" value="upi" />
+        <label for="upiOption">UPI</label>
+      </div>
+      <div id="upiDetails">
+        <img src="" alt="UPI QR Code" id="studentUpiQr" />
+        <div class="account-info"></div>
+      </div>
+      <div id="uploadPayment">
+        <label for="paymentScreenshot">Upload Payment Screenshot</label>
+        <input type="file" id="paymentScreenshot" accept="image/*" />
+      </div>
+      <button type="submit" id="confirmOrderBtn">Confirm Order</button>
+    </form>
+  </div>
+</div>
+<script>
+  // State variables and DOM refs (same as before)
+  let currentUserType = 'student';
+  let sellerAuthorizedEmail = "shekhawatgajendra12@gmail.com";
+  let sellerAuthorizedPassword = "Gaju*#1240";
+
+  const studentTypeBtn = document.getElementById('studentTypeBtn');
+  const sellerTypeBtn = document.getElementById('sellerTypeBtn');
+  const phoneGroup = document.getElementById('phoneGroup');
+  const loginForm = document.getElementById('loginForm');
+  const loginContainer = document.getElementById('loginContainer');
+  const sellerLoginModal = document.getElementById('sellerLoginModal');
+  const sellerModalClose = document.getElementById('sellerModalClose');
+  const sellerLoginForm = document.getElementById('sellerLoginForm');
+  const sellerPortal = document.getElementById('sellerPortal');
+  const studentPortal = document.getElementById('studentPortal');
+  const addBookForm = document.getElementById('addBookForm');
+  const showAddBookFormBtn = document.getElementById('showAddBookFormBtn');
+  const showOrdersBtn = document.getElementById('showOrdersBtn');
+  const sellerBookList = document.getElementById('sellerBookList');
+  const sellerOrdersList = document.getElementById('sellerOrdersList');
+  const ordersContainer = document.getElementById('ordersContainer');
+  const sellerLogoutBtn = document.getElementById('sellerLogoutBtn');
+  const studentBookList = document.getElementById('studentBookList');
+  const studentLogoutBtn = document.getElementById('studentLogoutBtn');
+  const studentSearch = document.getElementById('studentSearch');
+  const placeOrderMultiBtn = document.getElementById('placeOrderMultiBtn');
+  
+  const paymentModal = document.getElementById('paymentModal');
+  const paymentModalClose = document.getElementById('paymentModalClose');
+  const paymentOptionsRadios = document.querySelectorAll('input[name="paymentMethod"]');
+  const upiDetailsDiv = document.getElementById('upiDetails');
+  const uploadPaymentDiv = document.getElementById('uploadPayment');
+  const paymentScreenshotInput = document.getElementById('paymentScreenshot');
+  const confirmOrderBtn = document.getElementById('confirmOrderBtn');
+  const paymentForm = document.getElementById('paymentForm');
+  
+  const accountDetailsForm = document.getElementById('accountDetailsForm');
+  const saveStatus = document.getElementById('saveStatus');
+  const qrCodeUploadInput = document.getElementById('qrCodeUpload');
+  const qrImagePreviewDiv = document.getElementById('qrImagePreview');
+  const studentUpiQr = document.getElementById('studentUpiQr');
+  const studentUpiInfoDiv = document.querySelector('#upiDetails .account-info');
+
+  // Back buttons
+  const sellerBackBtn = document.getElementById('sellerBackBtn');
+  const studentBackBtn = document.getElementById('studentBackBtn');
+
+  // Error show function
+  function showError(message) {
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'error-message';
+    errorDiv.textContent = message;
+    document.body.appendChild(errorDiv);
+    setTimeout(() => {
+      errorDiv.remove();
+    }, 3000);
+  }
+
+  // User type switcher
+  function setUserType(type) {
+    currentUserType = type;
+    if (type === 'student') {
+      studentTypeBtn.classList.add('active');
+      sellerTypeBtn.classList.remove('active');
+      phoneGroup.style.display = 'block';
+      loginForm.style.display = 'block';
+      closeSellerLoginModal();
+    } else {
+      sellerTypeBtn.classList.add('active');
+      studentTypeBtn.classList.remove('active');
+      phoneGroup.style.display = 'none';
+      loginForm.style.display = 'none';
+      openSellerLoginModal();
+    }
+  }
+
+  studentTypeBtn.addEventListener('click', () => setUserType('student'));
+  sellerTypeBtn.addEventListener('click', () => setUserType('seller'));
+  
+  // Seller login modal
+  function openSellerLoginModal() {
+    sellerLoginModal.style.display = "flex";
+    sellerLoginForm.reset();
+  }
+  function closeSellerLoginModal() {
+    sellerLoginModal.style.display = "none";
+  }
+  sellerModalClose.addEventListener('click', closeSellerLoginModal);
+  window.addEventListener('click', (e) => {
+    if (e.target === sellerLoginModal) closeSellerLoginModal();
+    if (e.target === paymentModal) closePaymentModal();
+  });
+
+  // Login form handlers
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (currentUserType !== 'student') return;
+    let email = document.getElementById('email').value.trim().toLowerCase();
+    let name = document.getElementById('fullName').value.trim();
+    let phone = document.getElementById('phone').value.trim();
+    if (!email.endsWith('@pilani.bits-pilani.ac.in')) {
+      showError('Please use your BITS Pilani email (@pilani.bits-pilani.ac.in)');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showError('Please enter a valid email address');
+      return;
+    }
+    if (!/^[0-9]{10}$/.test(phone)) {
+      showError('Please enter a valid 10-digit phone number');
+      return;
+    }
+    localStorage.setItem('userData', JSON.stringify({ userType: 'student', name, email, phone }));
+    hideAllSections();
+    loadStudentPortal();
+  });
+
+  sellerLoginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let sellerEmail = document.getElementById('sellerEmail').value.trim().toLowerCase();
+    let sellerPassword = document.getElementById('sellerPassword').value;
+    if (sellerEmail !== sellerAuthorizedEmail) {
+      showError('Unauthorized seller email!');
+      return;
+    }
+    if (sellerPassword !== sellerAuthorizedPassword) {
+      showError('Incorrect password!');
+      return;
+    }
+    localStorage.setItem('userData', JSON.stringify({ userType: 'seller', email: sellerEmail }));
+    closeSellerLoginModal();
+    hideAllSections();
+    loadSellerPortal();
+    initSellerAccountSection();
+  });
+
+  // Logout
+  sellerLogoutBtn.addEventListener('click', () => {
+    localStorage.removeItem('userData');
+    hideAllSections();
+    loginContainer.style.display = 'block';
+    setUserType('student');
+  });
+  studentLogoutBtn.addEventListener('click', () => {
+    localStorage.removeItem('userData');
+    hideAllSections();
+    loginContainer.style.display = 'block';
+    setUserType('student');
+  });
+
+  // Hide all main sections
+  function hideAllSections() {
+    loginContainer.style.display = 'none';
+    sellerPortal.style.display = 'none';
+    studentPortal.style.display = 'none';
+  }
+
+  // Seller portal core logic
+  const BOOKS_KEY = 'bookstoreBooks';
+  const ORDERS_KEY = 'bookstoreOrders';
+
+  function loadSellerPortal() {
+    sellerPortal.style.display = 'flex';
+    showSellerMainView();
+    renderSellerBooks();
+  }
+  function showSellerMainView() {
+    sellerBackBtn.style.display = 'none';
+    addBookForm.style.display = 'none';
+    sellerOrdersList.style.display = 'none';
+    sellerBookList.style.display = 'flex';
+    document.getElementById('accountDetailsFormContainer').style.display = 'block';
+    document.getElementById('sellerActions').style.display = 'flex';
+  }
+
+  // Back button handler for seller
+  sellerBackBtn.addEventListener('click', () => {
+    showSellerMainView();
+  });
+
+  // Show Add Book Form
+  showAddBookFormBtn.addEventListener('click', () => {
+    sellerBackBtn.style.display = 'inline-block';
+    addBookForm.style.display = 'flex';
+    sellerOrdersList.style.display = 'none';
+    sellerBookList.style.display = 'none';
+    document.getElementById('accountDetailsFormContainer').style.display = 'none';
+    document.getElementById('sellerActions').style.display = 'none';
+  });
+  // Show Orders
+  showOrdersBtn.addEventListener('click', () => {
+    sellerBackBtn.style.display = 'inline-block';
+    sellerOrdersList.style.display = 'block';
+    sellerBookList.style.display = 'none';
+    addBookForm.style.display = 'none';
+    document.getElementById('accountDetailsFormContainer').style.display = 'none';
+    document.getElementById('sellerActions').style.display = 'none';
+    loadOrders();
+  });
+
+  // Books management
+  function renderSellerBooks() {
+    let books = JSON.parse(localStorage.getItem(BOOKS_KEY)) || [];
+    sellerBookList.innerHTML = '';
+    if (books.length === 0) {
+      sellerBookList.innerHTML = '<p style="color:#555; font-style: italic;">No books added yet.</p>';
+      return;
+    }
+    books.forEach((book, idx) => {
+      const bookCard = document.createElement('div');
+      bookCard.className = 'book-card';
+      bookCard.innerHTML = `
+        <button class="remove-book-btn" title="Remove Book" data-index="${idx}">&times;</button>
+        <img src="${book.pic}" alt="${book.title}" />
+        <h4>${book.title}</h4>
+        <p>Price: ₹${book.price}</p>
+      `;
+      sellerBookList.appendChild(bookCard);
+    });
+    document.querySelectorAll('.remove-book-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const index = e.target.getAttribute('data-index');
+        removeBook(index);
+      });
+    });
+  }
+  function removeBook(index) {
+    let books = JSON.parse(localStorage.getItem(BOOKS_KEY)) || [];
+    if (index >= 0 && index < books.length) {
+      books.splice(index, 1);
+      localStorage.setItem(BOOKS_KEY, JSON.stringify(books));
+      renderSellerBooks();
+      if (studentPortal.style.display === 'flex') renderStudentBooks();
+    }
+  }
+  addBookForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const title = document.getElementById('bookTitle').value.trim();
+    const price = parseFloat(document.getElementById('bookPrice').value);
+    const pic = document.getElementById('bookPicUrl').value.trim();
+    if (!title || !price || !pic) {
+      showError('Please fill all book details.');
+      return;
+    }
+    let books = JSON.parse(localStorage.getItem(BOOKS_KEY)) || [];
+    books.push({ title, price, pic });
+    localStorage.setItem(BOOKS_KEY, JSON.stringify(books));
+    addBookForm.reset();
+    sellerBackBtn.style.display = 'none';
+    addBookForm.style.display = 'none';
+    showSellerMainView();
+    renderSellerBooks();
+    if (studentPortal.style.display === 'flex') renderStudentBooks();
+  });
+
+  // Orders
+  function loadOrders() {
+    let orders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+    ordersContainer.innerHTML = '';
+    if(orders.length === 0) {
+      ordersContainer.innerHTML = '<p>No orders yet.</p>';
+      return;
+    }
+    orders.forEach(order => {
+      const orderCard = document.createElement('div');
+      orderCard.className = 'order-card';
+      const booksHtml = order.books.map(b => `<p><b>${b.title}</b> - ₹${b.price}</p>`).join('');
+      let paymentInfoHtml = `<p><b>Payment:</b> ${order.paymentMode === 'cod' ? 'Cash on Delivery' : 'UPI Payment'}</p>`;
+      if(order.paymentMode === 'upi' && order.paymentScreenshotUrl) {
+        paymentInfoHtml += `<p><b>Payment Screenshot:</b></p><img src="${order.paymentScreenshotUrl}" alt="Payment Screenshot" style="max-width:100%; border-radius:12px; margin-top:6px;" />`;
+      }
+      orderCard.innerHTML = `
+        <h4>Order #${order.timestamp ? (new Date(order.timestamp)).toLocaleString() : ''}</h4>
+        ${booksHtml}
+        <p><b>Student Name:</b> ${order.student.name}</p>
+        <p><b>Student Email:</b> ${order.student.email}</p>
+        <p><b>Student Phone:</b> ${order.student.phone}</p>
+        ${paymentInfoHtml}
+      `;
+      ordersContainer.appendChild(orderCard);
+    });
+  }
+
+  // Student Portal Back button (can be extended for sub-views)
+  studentBackBtn.addEventListener('click', () => {
+    // Currently just hides itself, placeholder for any back navigation
+    studentBackBtn.style.display = 'none';
+    // If there are future subviews, handle here
+  });
+
+  // Student Portal logic (unchanged)
+  function loadStudentPortal() {
+    studentPortal.style.display = 'flex';
+    studentBackBtn.style.display = 'none'; // no subviews currently
+    studentSearch.value = '';
+    renderStudentBooks();
+    placeOrderMultiBtn.disabled = true;
+    loadStudentUPIDetails();
+  }
+  function renderStudentBooks() {
+    let books = JSON.parse(localStorage.getItem(BOOKS_KEY)) || [];
+    studentBookList.innerHTML = '';
+    let filter = studentSearch.value.trim().toLowerCase();
+    if (filter) books = books.filter(b => b.title.toLowerCase().includes(filter));
+    if (books.length === 0) {
+      studentBookList.innerHTML = '<p style="color:#555; font-style: italic;">No books available currently.</p>';
+      placeOrderMultiBtn.disabled = true;
+      return;
+    }
+    books.forEach((book, idx) => {
+      const bookCard = document.createElement('div');
+      bookCard.className = 'book-card';
+      bookCard.innerHTML = `
+        <input type="checkbox" class="select-book-checkbox" data-index="${idx}" title="Select this book" />
+        <img src="${book.pic}" alt="${book.title}" />
+        <h4>${book.title}</h4>
+        <p>Price: ₹${book.price}</p>
+      `;
+      studentBookList.appendChild(bookCard);
+    });
+    const checkboxes = document.querySelectorAll('.select-book-checkbox');
+    checkboxes.forEach(cb => {
+      cb.addEventListener('change', () => {
+        placeOrderMultiBtn.disabled = !Array.from(checkboxes).some(c => c.checked);
+      });
+    });
+  }
+
+  studentSearch.addEventListener('input', renderStudentBooks);
+
+  studentLogoutBtn.addEventListener('click', () => {
+    localStorage.removeItem('userData');
+    hideAllSections();
+    loginContainer.style.display = 'block';
+    setUserType('student');
+  });
+
+  // Orders and payments logic (unchanged)
+  // Place order button
+  placeOrderMultiBtn.addEventListener('click', () => {
+    if(getSelectedBooksForOrder().length === 0) {
+      showError('Please select at least one book to place an order.');
+      return;
+    }
+    openPaymentModal();
+  });
+  function getSelectedBooksForOrder() {
+    let books = JSON.parse(localStorage.getItem(BOOKS_KEY)) || [];
+    const selectedIndexes = Array.from(document.querySelectorAll('.select-book-checkbox'))
+      .filter(cb => cb.checked)
+      .map(cb => parseInt(cb.getAttribute('data-index')));
+    return selectedIndexes.map(i => books[i]).filter(Boolean);
+  }
+  function openPaymentModal() {
+    paymentModal.style.display = 'flex';
+    paymentForm.reset();
+    confirmOrderBtn.disabled = false;
+    upiDetailsDiv.style.display = 'none';
+    uploadPaymentDiv.style.display = 'none';
+    paymentScreenshotInput.value = '';
+  }
+  function closePaymentModal() {
+    paymentModal.style.display = 'none';
+  }
+  paymentModalClose.addEventListener('click', closePaymentModal);
+  paymentOptionsRadios.forEach(radio => {
+    radio.addEventListener('change', () => {
+      if(radio.checked) {
+        if(radio.value === 'upi') {
+          upiDetailsDiv.style.display = 'flex';
+          uploadPaymentDiv.style.display = 'flex';
+          confirmOrderBtn.disabled = true;
+        } else {
+          upiDetailsDiv.style.display = 'none';
+          uploadPaymentDiv.style.display = 'none';
+          confirmOrderBtn.disabled = false;
+          paymentScreenshotInput.value = '';
+        }
+      }
+    });
+  });
+  paymentScreenshotInput.addEventListener('change', () => {
+    confirmOrderBtn.disabled = !(paymentScreenshotInput.files.length > 0);
+  });
+  paymentForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const selectedBooks = getSelectedBooksForOrder();
+    if(selectedBooks.length === 0) {
+      showError('No books selected for order.');
+      closePaymentModal();
+      return;
+    }
+    const paymentMode = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'cod';
+    if(paymentMode === 'upi') {
+      if(paymentScreenshotInput.files.length === 0) {
+        showError('Please upload payment screenshot for UPI payment.');
+        return;
+      }
+      const file = paymentScreenshotInput.files[0];
+      const reader = new FileReader();
+      reader.onload = e => {
+        saveOrder(selectedBooks, paymentMode, e.target.result);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      saveOrder(selectedBooks, paymentMode, '');
+    }
+  });
+  function saveOrder(books, paymentMode, paymentScreenshotUrl='') {
+    let userData = JSON.parse(localStorage.getItem('userData'));
+    if(!userData || userData.userType !== 'student') {
+      showError('Student data missing. Please login again.');
+      closePaymentModal();
+      return;
+    }
+    let orders = JSON.parse(localStorage.getItem(ORDERS_KEY)) || [];
+    orders.push({
+      books,
+      student: userData,
+      paymentMode,
+      paymentScreenshotUrl,
+      timestamp: new Date().toISOString()
+    });
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    showError('Order placed successfully!');
+    closePaymentModal();
+    document.querySelectorAll('.select-book-checkbox').forEach(cb => cb.checked = false);
+    placeOrderMultiBtn.disabled = true;
+  }
+
+  // Editable Account Details and QR Image logic
+  function loadAccountDetails() {
+    const accDetails = JSON.parse(localStorage.getItem('sellerAccountDetails')) || {};
+    document.getElementById('accName').value = accDetails.accName || '';
+    document.getElementById('bankName').value = accDetails.bankName || '';
+    document.getElementById('upiId').value = accDetails.upiId || '';
+    if(accDetails.qrImageBase64) {
+      qrImagePreviewDiv.innerHTML = `<img src="${accDetails.qrImageBase64}" alt="QR Code" />`;
+    } else {
+      qrImagePreviewDiv.innerHTML = '';
+    }
+  }
+  qrCodeUploadInput.addEventListener('change', () => {
+    if(qrCodeUploadInput.files && qrCodeUploadInput.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        qrImagePreviewDiv.innerHTML = `<img src="${e.target.result}" alt="QR Code Preview" />`;
+      };
+      reader.readAsDataURL(qrCodeUploadInput.files[0]);
+    } else {
+      qrImagePreviewDiv.innerHTML = '';
+    }
+  });
+  accountDetailsForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const accName = document.getElementById('accName').value.trim();
+    const bankName = document.getElementById('bankName').value.trim();
+    const upiId = document.getElementById('upiId').value.trim();
+    if(!accName || !bankName || !upiId) {
+      saveStatus.textContent = 'Please fill all required fields.';
+      saveStatus.style.color = 'red';
+      return;
+    }
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+        reader.readAsDataURL(file);
+      });
+    }
+    let qrImageBase64 = null;
+    if(qrCodeUploadInput.files && qrCodeUploadInput.files[0]) {
+      try {
+        qrImageBase64 = await fileToBase64(qrCodeUploadInput.files[0]);
+      } catch {
+        saveStatus.textContent = 'Failed to read QR code image.';
+        saveStatus.style.color = 'red';
+        return;
+      }
+    } else {
+      const old = JSON.parse(localStorage.getItem('sellerAccountDetails')) || {};
+      qrImageBase64 = old.qrImageBase64 || null;
+    }
+    localStorage.setItem('sellerAccountDetails', JSON.stringify({ accName, bankName, upiId, qrImageBase64 }));
+    saveStatus.textContent = 'Account details saved successfully.';
+    saveStatus.style.color = 'green';
+    updateStudentPortalUPIDetails({ accName, bankName, upiId, qrImageBase64 });
+  });
+  function updateStudentPortalUPIDetails(details) {
+    studentUpiInfoDiv.innerHTML = `
+      <p><strong>UPI ID:</strong> ${details.upiId}</p>
+      <p><strong>Account Name:</strong> ${details.accName}</p>
+      <p><strong>Bank Name:</strong> ${details.bankName}</p>
+    `;
+    if(details.qrImageBase64) {
+      studentUpiQr.src = details.qrImageBase64;
+    } else {
+      studentUpiQr.src = '';
+    }
+  }
+  function initSellerAccountSection() {
+    loadAccountDetails();
+  }
+
+  // On load to check user
+  window.onload = function() {
+    let userData = JSON.parse(localStorage.getItem('userData'));
+    if(!userData) {
+      hideAllSections();
+      loginContainer.style.display = 'block';
+      setUserType('student');
+      return;
+    }
+    if(userData.userType === 'seller') {
+      hideAllSections();
+      loadSellerPortal();
+      initSellerAccountSection();
+    } else if(userData.userType === 'student') {
+      hideAllSections();
+      loadStudentPortal();
+    } else {
+      hideAllSections();
+      loginContainer.style.display = 'block';
+      setUserType('student');
+    }
+  };
+</script>
+</body>
+</html>
